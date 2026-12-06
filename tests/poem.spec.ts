@@ -1,4 +1,4 @@
-import { test, expect } from '@playwright/test';
+import { test, expect } from './stand-in-images';
 import { POEM_STANZAS } from './fixtures';
 
 /**

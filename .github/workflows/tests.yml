@@ -22,7 +22,11 @@ concurrency:
 jobs:
   playwright:
     name: Playwright
-    runs-on: ubuntu-latest
+    # Pinned: ubuntu-latest is now Ubuntu 26.04, which this Playwright
+    # version does not support, so every run failed and the deploy below
+    # (which needs this job) was skipped. Move back to ubuntu-latest after
+    # upgrading @playwright/test to a version that supports 26.04.
+    runs-on: ubuntu-24.04
     timeout-minutes: 10
     # Inherits the default `contents: read` from above; no other scopes needed.
     steps:
