@@ -1,9 +1,11 @@
-import { test, expect } from '@playwright/test';
+import { test, expect } from './stand-in-images';
 import { HORSES } from './fixtures';
 
 test.describe('exhibit images', () => {
   test.describe.configure({ mode: 'serial' }); // one page, scroll through it
-  test.setTimeout(60_000); // image fetches from Wikimedia can be slow
+  // The pictures are stand-ins in these tests (see stand-in-images.ts), so
+  // they load at once; the timeout is only a generous ceiling.
+  test.setTimeout(60_000);
 
   test.beforeEach(async ({ page }) => {
     await page.goto('/');
@@ -18,6 +20,18 @@ test.describe('exhibit images', () => {
     }
   });
 
+  test('every exhibit image points at Wikimedia Commons over https', async ({ page }) => {
+    // The stand-ins hide a broken link, so check the links themselves: the
+    // right host, https, and a picture file name.
+    const link = /^https:\/\/commons\.wikimedia\.org\/wiki\/Special:FilePath\/[^\s?#]+\.(jpe?g|png|svg|gif|webp)(\?width=\d+)?$/i;
+    for (const horse of HORSES) {
+      const src = await page.locator(`article.exhibit#${horse.id} img`).first().getAttribute('src');
+      expect(src ?? '', `${horse.id} image link`).toMatch(link);
+    }
+  });
+
+  // With the stand-ins, this checks that every exhibit shows a picture when
+  // its host answers (the markup, the CSP and lazy loading all let it through).
   test('every exhibit image actually loads (naturalWidth > 0)', async ({ page }) => {
     const failed: string[] = [];
     for (const horse of HORSES) {

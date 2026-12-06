@@ -1,4 +1,5 @@
-import { test, expect, request } from '@playwright/test';
+import { request } from '@playwright/test';
+import { test, expect } from './stand-in-images';
 
 const LIVE_URL = 'https://aisiraj26.github.io/the-reverie-of-horses/';
 
